@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Event Registration System - Live Client Dashboard</title>
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #0b0f19;
+      --panel-dark: #161c2a;
+      --border-color: rgba(255, 255, 255, 0.08);
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --success: #10b981;
+      --error: #ef4444;
+      --warning: #f59e0b;
+      --glass-bg: rgba(22, 28, 42, 0.6);
+      --glass-blur: blur(12px);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      font-family: 'Outfit', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background-image: 
+        radial-gradient(circle at 10% 20%, rgba(99, 102, 241, 0.15) 0%, transparent 40%),
+        radial-gradient(circle at 90% 80%, rgba(16, 185, 129, 0.1) 0%, transparent 40%);
+      background-attachment: fixed;
+    }
+
+    header {
+      padding: 2rem 4rem;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--glass-bg);
+      backdrop-filter: var(--glass-blur);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    header h1 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.8rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #818cf8 0%, #34d399 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .status-badge {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(16, 185, 129, 0.1);
+      color: var(--success);
+      padding: 0.5rem 1rem;
+      border-radius: 9999px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      border: 1px solid rgba(16, 185, 129, 0.2);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      background-color: var(--success);
+      border-radius: 50%;
+      box-shadow: 0 0 8px var(--success);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { opacity: 0.4; }
+      50% { opacity: 1; }
+      100% { opacity: 0.4; }
+    }
+
+    main {
+      padding: 2rem 4rem;
+      max-width: 1600px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+    }
+
+    @media (max-width: 1024px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+      header {
+        padding: 1.5rem;
+      }
+    }
+
+    .panel {
+      background: var(--panel-dark);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 2rem;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+    }
+
+    h2 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.4rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 0.75rem;
+    }
+
+    /* Actions Panel styling */
+    .section-title {
+      font-size: 0.875rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 1rem;
+      margin-top: 1.5rem;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    button {
+      padding: 0.75rem 1.5rem;
+      border-radius: 8px;
+      border: none;
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--primary-hover);
+      transform: translateY(-2px);
+    }
+
+    .btn-secondary {
+      background-color: rgba(255, 255, 255, 0.06);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+    }
+
+    .btn-secondary:hover {
+      background-color: rgba(255, 255, 255, 0.1);
+      transform: translateY(-2px);
+    }
+
+    .btn-danger {
+      background-color: rgba(239, 68, 68, 0.15);
+      color: var(--error);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    .btn-danger:hover {
+      background-color: rgba(239, 68, 68, 0.25);
+      transform: translateY(-2px);
+    }
+
+    /* Session Panel */
+    .session-info {
+      background: rgba(99, 102, 241, 0.06);
+      border: 1px solid rgba(99, 102, 241, 0.15);
+      border-radius: 12px;
+      padding: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .session-info table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .session-info td {
+      padding: 0.35rem 0;
+      font-size: 0.9rem;
+    }
+
+    .session-info td:first-child {
+      color: var(--text-muted);
+      width: 30%;
+    }
+
+    .token-text {
+      font-family: monospace;
+      font-size: 0.8rem;
+      background: rgba(0, 0, 0, 0.2);
+      padding: 0.2rem 0.4rem;
+      border-radius: 4px;
+      max-width: 250px;
+      display: inline-block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      vertical-align: middle;
+    }
+
+    /* Live Feed Panel */
+    .console-panel {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+
+    .console-box {
+      background-color: #05070c;
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      flex-grow: 1;
+      padding: 1rem;
+      font-family: monospace;
+      font-size: 0.85rem;
+      overflow-y: auto;
+      height: 600px;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .console-log {
+      border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+      padding-bottom: 0.5rem;
+    }
+
+    .log-meta {
+      display: flex;
+      justify-content: space-between;
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .log-request {
+      color: #60a5fa;
+      font-weight: bold;
+    }
+
+    .log-response-status {
+      padding: 0.1rem 0.3rem;
+      border-radius: 3px;
+      font-size: 0.75rem;
+    }
+
+    .status-ok { background: rgba(16, 185, 129, 0.2); color: var(--success); }
+    .status-bad { background: rgba(239, 68, 68, 0.2); color: var(--error); }
+
+    .log-json {
+      background-color: rgba(255, 255, 255, 0.02);
+      padding: 0.5rem;
+      border-radius: 6px;
+      margin-top: 0.25rem;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+
+    /* Cards Grid */
+    .events-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    .event-card {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 1.25rem;
+      transition: all 0.2s ease;
+      position: relative;
+    }
+
+    .event-card:hover {
+      border-color: rgba(99, 102, 241, 0.4);
+      transform: translateY(-2px);
+    }
+
+    .event-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 0.5rem;
+    }
+
+    .event-title {
+      font-weight: 600;
+      font-size: 1.1rem;
+    }
+
+    .event-category {
+      background: rgba(99, 102, 241, 0.15);
+      color: #a5b4fc;
+      padding: 0.2rem 0.5rem;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: 500;
+    }
+
+    .event-desc {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      margin-bottom: 0.75rem;
+    }
+
+    .event-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+    }
+
+    .seats-count {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-weight: 600;
+    }
+
+    .seats-critical {
+      color: var(--error);
+    }
+    .seats-ok {
+      color: var(--success);
+    }
+
+    /* Forms */
+    .form-group {
+      margin-bottom: 1rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.875rem;
+      margin-bottom: 0.35rem;
+      color: var(--text-muted);
+    }
+
+    input, select, textarea {
+      width: 100%;
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 0.6rem 0.75rem;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.9rem;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 0.5rem;
+    }
+
+    .tab-btn {
+      padding: 0.5rem 1rem;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      border-radius: 6px;
+      font-size: 0.9rem;
+    }
+
+    .tab-btn.active {
+      background: rgba(99, 102, 241, 0.15);
+      color: var(--text-main);
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Event Registration API Sandbox</h1>
+    <div class="status-badge">
+      <div class="status-dot"></div>
+      Backend Online: Port 5001
+    </div>
+  </header>
+
+  <main>
+    <!-- Left Panel: Interactive API controls -->
+    <div class="panel">
+      <h2>🛠️ Live Client Controls</h2>
+
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('auth')">🔐 Session & Auth</button>
+        <button class="tab-btn" onclick="switchTab('events')">📅 Event Management</button>
+      </div>
+
+      <!-- AUTH TAB -->
+      <div id="tab-auth" class="tab-content">
+        <div class="session-info">
+          <h3>Current Session:</h3>
+          <table style="margin-top: 0.5rem;">
+            <tr>
+              <td>Active User:</td>
+              <td id="session-user" style="font-weight: 600; color: #818cf8;">None (Guest)</td>
+            </tr>
+            <tr>
+              <td>Active Role:</td>
+              <td id="session-role" style="font-weight: 600;">-</td>
+            </tr>
+            <tr>
+              <td>JWT Token:</td>
+              <td><span id="session-token" class="token-text">None</span></td>
+            </tr>
+          </table>
+        </div>
+
+        <div class="section-title">Automated Demo Account Setup</div>
+        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">
+          Quickly register and log in pre-defined test users:
+        </p>
+        <div class="btn-group">
+          <button class="btn-primary" onclick="quickRegister('Alice', 'admin')">🙋‍♀️ Register Alice (Admin)</button>
+          <button class="btn-primary" onclick="quickRegister('Bob', 'user')">🙋‍♂️ Register Bob (User)</button>
+          <button class="btn-primary" onclick="quickRegister('Charlie', 'user')">🙋‍♂️ Register Charlie (User)</button>
+        </div>
+
+        <div class="section-title">Manual Authentication</div>
+        <div style="background: rgba(0, 0, 0, 0.15); border: 1px solid var(--border-color); border-radius: 8px; padding: 1rem;">
+          <div class="form-group">
+            <label>Name (Only for registration)</label>
+            <input type="text" id="manual-name" placeholder="John Doe">
+          </div>
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" id="manual-email" placeholder="john@example.com">
+          </div>
+          <div class="form-group">
+            <label>Password</label>
+            <input type="password" id="manual-password" placeholder="••••••••">
+          </div>
+          <div class="btn-group" style="margin-bottom: 0;">
+            <button class="btn-primary" onclick="manualAuth('register')">Register New</button>
+            <button class="btn-secondary" onclick="manualAuth('login')">Log In</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- EVENTS TAB -->
+      <div id="tab-events" class="tab-content" style="display: none;">
+        <div class="section-title">Create a New Event</div>
+        <div style="background: rgba(0, 0, 0, 0.15); border: 1px solid var(--border-color); border-radius: 8px; padding: 1rem; margin-bottom: 1.5rem;">
+          <div class="form-group">
+            <label>Title</label>
+            <input type="text" id="event-title" placeholder="E.g. Web Dev Hackathon">
+          </div>
+          <div class="form-group">
+            <label>Description</label>
+            <textarea id="event-desc" rows="2" placeholder="Brief description of the event..."></textarea>
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div class="form-group">
+              <label>Date</label>
+              <input type="date" id="event-date" value="2026-10-15">
+            </div>
+            <div class="form-group">
+              <label>Time</label>
+              <input type="text" id="event-time" value="14:00" placeholder="HH:MM">
+            </div>
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div class="form-group">
+              <label>Location</label>
+              <input type="text" id="event-location" placeholder="E.g. Virtual or Hall A">
+            </div>
+            <div class="form-group">
+              <label>Category</label>
+              <input type="text" id="event-category" placeholder="E.g. Technology">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Available Seats (Capacity Limit)</label>
+            <input type="number" id="event-seats" value="2" min="1">
+          </div>
+          <button class="btn-primary" onclick="createEvent()" style="width: 100%;">Create Event</button>
+        </div>
+      </div>
+
+      <!-- Live Event List & Booking Controls -->
+      <div class="section-title" style="margin-top: 2rem;">📅 Active Event List & Registration</div>
+      <div class="btn-group">
+        <button class="btn-secondary" onclick="loadEvents()">🔄 Refresh Events List</button>
+      </div>
+      <div id="events-list" class="events-grid">
+        <!-- Events injected here -->
+        <p style="color: var(--text-muted); font-size: 0.9rem;">No events fetched yet. Click "Refresh Events List" above.</p>
+      </div>
+
+      <!-- User Registrations list -->
+      <div class="section-title" style="margin-top: 2rem;">🎟️ Your Booked Registrations</div>
+      <div id="registrations-list" style="display: flex; flex-direction: column; gap: 0.75rem;">
+        <p style="color: var(--text-muted); font-size: 0.9rem;">Sign in to view your bookings.</p>
+      </div>
+    </div>
+
+    <!-- Right Panel: Live Logger & JSON Outputs -->
+    <div class="panel console-panel">
+      <h2>🖥️ Live HTTP Response Logs</h2>
+      <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 1rem;">
+        See exactly what the backend API returns on each user interaction:
+      </p>
+      <div class="console-box" id="console-output">
+        <div class="console-log">
+          <div class="log-meta">
+            <span>[Info]</span>
+            <span>SYSTEM</span>
+          </div>
+          <div style="color: #34d399;">Console initialized. Trigger any actions on the left to see live REST responses.</div>
+        </div>
+      </div>
+      <button class="btn-secondary" onclick="clearConsole()" style="margin-top: 1rem; width: 100%;">Clear Log Output</button>
+    </div>
+  </main>
+
+  <script>
+    // State management
+    let currentUser = null;
+    let token = null;
+
+    // Tab switching
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(content => content.style.display = 'none');
+      
+      event.target.classList.add('active');
+      document.getElementById(`tab-${tab}`).style.display = 'block';
+    }
+
+    // Logger
+    function logToConsole(method, url, status, data) {
+      const consoleBox = document.getElementById('console-output');
+      const logItem = document.createElement('div');
+      logItem.className = 'console-log';
+
+      const timestamp = new Date().toLocaleTimeString();
+      const statusClass = status >= 200 && status < 300 ? 'status-ok' : 'status-bad';
+
+      logItem.innerHTML = `
+        <div class="log-meta">
+          <span>${timestamp}</span>
+          <span class="log-request">${method} ${url}</span>
+          <span class="log-response-status ${statusClass}">HTTP ${status}</span>
+        </div>
+        <pre class="log-json">${JSON.stringify(data, null, 2)}</pre>
+      `;
+
+      consoleBox.appendChild(logItem);
+      consoleBox.scrollTop = consoleBox.scrollHeight;
+    }
+
+    function clearConsole() {
+      document.getElementById('console-output').innerHTML = `
+        <div class="console-log">
+          <div class="log-meta">
+            <span>[Info]</span>
+            <span>SYSTEM</span>
+          </div>
+          <div style="color: #34d399;">Console cleared. Ready.</div>
+        </div>
+      `;
+    }
+
+    // Update Session View
+    function updateSession(userData) {
+      if (userData) {
+        currentUser = userData;
+        token = userData.token;
+        document.getElementById('session-user').innerText = `${userData.name} (${userData.email})`;
+        document.getElementById('session-role').innerText = userData.role.toUpperCase();
+        document.getElementById('session-token').innerText = token;
+      } else {
+        currentUser = null;
+        token = null;
+        document.getElementById('session-user').innerText = 'None (Guest)';
+        document.getElementById('session-role').innerText = '-';
+        document.getElementById('session-token').innerText = 'None';
+      }
+      loadEvents();
+      loadUserRegistrations();
+    }
+
+    // API: Register User
+    async function quickRegister(name, role) {
+      const email = `${name.toLowerCase()}_${Date.now()}@example.com`;
+      const password = 'password123';
+
+      try {
+        const response = await fetch('/api/auth/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, email, password, role })
+        });
+        const resData = await response.json();
+        logToConsole('POST', '/api/auth/register', response.status, resData);
+        if (resData.success) {
+          updateSession(resData.data);
+        }
+      } catch (err) {
+        logToConsole('POST', '/api/auth/register', 500, { success: false, error: err.message });
+      }
+    }
+
+    // API: Manual Registration / Login
+    async function manualAuth(action) {
+      const name = document.getElementById('manual-name').value;
+      const email = document.getElementById('manual-email').value;
+      const password = document.getElementById('manual-password').value;
+
+      if (!email || !password) {
+        alert('Please enter email and password');
+        return;
+      }
+
+      const body = action === 'register' ? { name, email, password } : { email, password };
+      const endpoint = `/api/auth/${action}`;
+
+      try {
+        const response = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+        const resData = await response.json();
+        logToConsole('POST', endpoint, response.status, resData);
+        if (resData.success) {
+          updateSession(resData.data);
+        } else {
+          alert(resData.message || 'Authentication failed');
+        }
+      } catch (err) {
+        logToConsole('POST', endpoint, 500, { success: false, error: err.message });
+      }
+    }
+
+    // API: Load Events
+    async function loadEvents() {
+      const headers = {};
+      if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+      } else {
+        document.getElementById('events-list').innerHTML = `
+          <p style="color: var(--text-muted); font-size: 0.9rem;">🔐 Register or Log In above to fetch events (Requires JWT token).</p>
+        `;
+        return;
+      }
+
+      try {
+        const response = await fetch('/api/events', { headers });
+        const resData = await response.json();
+        logToConsole('GET', '/api/events', response.status, resData);
+
+        if (resData.success) {
+          const list = document.getElementById('events-list');
+          if (resData.data.length === 0) {
+            list.innerHTML = `<p style="color: var(--text-muted); font-size: 0.9rem;">No events available. Switch to the Event tab and create one!</p>`;
+            return;
+          }
+
+          list.innerHTML = resData.data.map(event => {
+            const dateStr = new Date(event.date).toLocaleDateString();
+            const criticalClass = event.availableSeats === 0 ? 'seats-critical' : 'seats-ok';
+            const registerBtn = event.availableSeats > 0 
+              ? `<button class="btn-primary" style="padding: 0.4rem 0.8rem; font-size: 0.85rem;" onclick="registerForEvent('${event._id}')">Register Seat</button>`
+              : `<button class="btn-secondary" style="padding: 0.4rem 0.8rem; font-size: 0.85rem; opacity: 0.5; cursor: not-allowed;" disabled>Sold Out</button>`;
+
+            return `
+              <div class="event-card">
+                <div class="event-header">
+                  <div class="event-title">${event.title}</div>
+                  <div class="event-category">${event.category}</div>
+                </div>
+                <div class="event-desc">${event.description}</div>
+                <div style="font-size: 0.85rem; margin-bottom: 0.75rem; color: var(--text-muted);">
+                  📍 ${event.location} | 📅 ${dateStr} at ${event.time}
+                </div>
+                <div class="event-meta">
+                  <span class="seats-count ${criticalClass}">
+                    Seats: ${event.availableSeats} Left
+                  </span>
+                  ${registerBtn}
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      } catch (err) {
+        logToConsole('GET', '/api/events', 500, { success: false, error: err.message });
+      }
+    }
+
+    // API: Create Event
+    async function createEvent() {
+      if (!token) {
+        alert('You must log in first!');
+        return;
+      }
+
+      const title = document.getElementById('event-title').value;
+      const description = document.getElementById('event-desc').value;
+      const date = document.getElementById('event-date').value;
+      const time = document.getElementById('event-time').value;
+      const location = document.getElementById('event-location').value;
+      const category = document.getElementById('event-category').value;
+      const availableSeats = parseInt(document.getElementById('event-seats').value);
+
+      if (!title || !description || !date || !time || !location || !category || isNaN(availableSeats)) {
+        alert('Please fill in all event fields');
+        return;
+      }
+
+      try {
+        const response = await fetch('/api/events', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({ title, description, date, time, location, category, availableSeats })
+        });
+        const resData = await response.json();
+        logToConsole('POST', '/api/events', response.status, resData);
+        if (resData.success) {
+          alert('Event created successfully!');
+          switchTab('auth');
+          loadEvents();
+        } else {
+          alert(resData.message || 'Failed to create event. Ensure your user role allows event creation.');
+        }
+      } catch (err) {
+        logToConsole('POST', '/api/events', 500, { success: false, error: err.message });
+      }
+    }
+
+    // API: Register for Event
+    async function registerForEvent(eventId) {
+      if (!token) {
+        alert('Please sign in first!');
+        return;
+      }
+
+      try {
+        const response = await fetch('/api/registrations', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({ eventId })
+        });
+        const resData = await response.json();
+        logToConsole('POST', '/api/registrations', response.status, resData);
+        
+        if (resData.success) {
+          alert('Successfully registered!');
+          loadEvents();
+          loadUserRegistrations();
+        } else {
+          alert(resData.message || 'Registration failed.');
+        }
+      } catch (err) {
+        logToConsole('POST', '/api/registrations', 500, { success: false, error: err.message });
+      }
+    }
+
+    // API: Get User Registrations
+    async function loadUserRegistrations() {
+      if (!token || !currentUser) {
+        document.getElementById('registrations-list').innerHTML = `
+          <p style="color: var(--text-muted); font-size: 0.9rem;">Sign in to view your bookings.</p>
+        `;
+        return;
+      }
+
+      try {
+        const response = await fetch(`/api/registrations/user/${currentUser._id}`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const resData = await response.json();
+        logToConsole('GET', `/api/registrations/user/${currentUser._id}`, response.status, resData);
+
+        if (resData.success) {
+          const list = document.getElementById('registrations-list');
+          if (resData.data.length === 0) {
+            list.innerHTML = `<p style="color: var(--text-muted); font-size: 0.9rem;">You have not registered for any events yet.</p>`;
+            return;
+          }
+
+          list.innerHTML = resData.data.map(reg => {
+            const statusColor = reg.status === 'registered' ? 'var(--success)' : 'var(--text-muted)';
+            const cancelBtn = reg.status === 'registered'
+              ? `<button class="btn-danger" style="padding: 0.35rem 0.75rem; font-size: 0.8rem;" onclick="cancelRegistration('${reg._id}')">Cancel Booking</button>`
+              : `<span style="font-size: 0.8rem; color: var(--text-muted); font-style: italic;">Cancelled</span>`;
+
+            return `
+              <div style="background: rgba(255,255,255,0.02); border: 1px solid var(--border-color); border-radius: 8px; padding: 1rem; display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                  <div style="font-weight: 500; font-size: 0.95rem;">${reg.eventId?.title || 'Unknown Event'}</div>
+                  <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.2rem;">
+                    Status: <span style="color: ${statusColor}; font-weight: 600;">${reg.status.toUpperCase()}</span>
+                  </div>
+                </div>
+                <div>
+                  ${cancelBtn}
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      } catch (err) {
+        logToConsole('GET', `/api/registrations/user/${currentUser._id}`, 500, { success: false, error: err.message });
+      }
+    }
+
+    // API: Cancel Registration
+    async function cancelRegistration(registrationId) {
+      if (!confirm('Are you sure you want to cancel this booking?')) return;
+
+      try {
+        const response = await fetch(`/api/registrations/${registrationId}`, {
+          method: 'DELETE',
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const resData = await response.json();
+        logToConsole('DELETE', `/api/registrations/${registrationId}`, response.status, resData);
+
+        if (resData.success) {
+          alert('Registration cancelled successfully!');
+          loadEvents();
+          loadUserRegistrations();
+        } else {
+          alert(resData.message || 'Cancellation failed.');
+        }
+      } catch (err) {
+        logToConsole('DELETE', `/api/registrations/${registrationId}`, 500, { success: false, error: err.message });
+      }
+    }
+  </script>
+</body>
+</html>
